@@ -1,0 +1,50 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "yngwie",
+        "material": {
+          "certpath": "/Users/yngwiepang/workspace/tools/harmony-key/yngwie.cer",
+          "keyAlias": "yngwie",
+          "keyPassword": "0000001C8BD1B81D2231C01D9236255793CC53EF16E091370ADA637A143DE7F1A9C9B365EB37BDCCDCF7DB53",
+          "profile": "/Users/yngwiepang/workspace/tools/harmony-key/yngwieDebug.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "/Users/yngwiepang/workspace/tools/harmony-key/yngwie.p12",
+          "storePassword": "0000001CB07DB74F3D8F8B9E8749566CD18330D2DFAD70C73B48B10D0A7AA10E384C05E2AF33A1AA1212B8A3"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "yngwie",
+        "compileSdkVersion": "6.1.0(23)",
+        "compatibleSdkVersion": "6.0.0(20)",
+        "targetSdkVersion": "6.0.0(20)",
+        "runtimeOS": "HarmonyOS"
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

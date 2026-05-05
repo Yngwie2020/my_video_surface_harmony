@@ -1,0 +1,9 @@
+{
+  "name": "app-scoped",
+  "version": "1.0.0",
+  "description": "App scope dependencies",
+  "main": "",
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {}
+}

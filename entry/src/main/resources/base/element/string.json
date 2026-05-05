@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "entry_label",
+      "value": "相机视频流渲染"
+    },
+    {
+      "name": "camera_permission_reason",
+      "value": "需要相机权限用于采集视频流"
+    },
+    {
+      "name": "media_permission_reason",
+      "value": "需要媒体权限用于访问存储的视频文件"
+    }
+  ]
+}

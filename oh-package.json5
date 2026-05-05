@@ -1,0 +1,11 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "camerastreamdemo",
+  "version": "1.0.0",
+  "description": "鸿蒙 NAPI 相机视频流实时渲染教学案例",
+  "main": "",
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {},
+  "devDependencies": {}
+}

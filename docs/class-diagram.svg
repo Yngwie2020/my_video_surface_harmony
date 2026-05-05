@@ -1,0 +1,336 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 850">
+  <defs>
+    <!-- Arrow Markers -->
+    <marker id="arrow-hollow" markerWidth="14" markerHeight="10" refX="13" refY="5" orient="auto">
+      <polygon points="1 1, 13 5, 1 9" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
+    </marker>
+    <marker id="arrow-filled" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#334155" />
+    </marker>
+    <marker id="arrow-open" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polyline points="0 0, 10 3.5, 0 7" fill="none" stroke="#334155" stroke-width="1.5" />
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="850" fill="#ffffff" />
+
+  <!-- Title -->
+  <text x="600" y="30" text-anchor="middle" font-size="20" font-weight="bold" font-family="sans-serif">HarmonyOS Camera Application - Class Diagram (UML)</text>
+
+  <!-- Legend -->
+  <g transform="translate(20, 780)">
+    <rect x="0" y="0" width="350" height="60" fill="#f8fafc" stroke="#e2e8f0" rx="4" />
+    <text x="10" y="18" font-size="12" font-weight="bold" font-family="sans-serif" fill="#334155">Legend</text>
+    <line x1="10" y1="32" x2="50" y2="32" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-hollow)" />
+    <text x="60" y="36" font-size="11" font-family="sans-serif" fill="#475569">Inheritance/Implementation</text>
+    <line x1="200" y1="32" x2="240" y2="32" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-open)" />
+    <text x="250" y="36" font-size="11" font-family="sans-serif" fill="#475569">Association</text>
+    <line x1="10" y1="50" x2="50" y2="50" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-filled)" />
+    <text x="60" y="54" font-size="11" font-family="sans-serif" fill="#475569">Dependency</text>
+  </g>
+
+  <!-- Index Component -->
+  <g transform="translate(50, 60)">
+    <rect x="0" y="0" width="200" height="130" fill="#ffffff" stroke="#3b82f6" stroke-width="2" rx="2" />
+    <line x1="0" y1="35" x2="200" y2="35" stroke="#3b82f6" stroke-width="1" />
+    <line x1="0" y1="95" x2="200" y2="95" stroke="#3b82f6" stroke-width="1" />
+    <text x="100" y="22" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif">Index.ets</text>
+    <text x="10" y="52" font-size="11" font-family="sans-serif" fill="#64748b">- viewModel: CameraViewModel</text>
+    <text x="10" y="67" font-size="11" font-family="sans-serif" fill="#64748b">- surfaceId: string</text>
+    <text x="10" y="110" font-size="10" font-family="sans-serif" fill="#64748b">+ aboutToAppear(): void</text>
+    <text x="10" y="124" font-size="10" font-family="sans-serif" fill="#64748b">+ onClickStart(): void</text>
+  </g>
+
+  <!-- CameraViewModel -->
+  <g transform="translate(50, 220)">
+    <rect x="0" y="0" width="220" height="150" fill="#ffffff" stroke="#6366f1" stroke-width="2" rx="2" />
+    <line x1="0" y1="35" x2="220" y2="35" stroke="#6366f1" stroke-width="1" />
+    <line x1="0" y1="100" x2="220" y2="100" stroke="#6366f1" stroke-width="1" />
+    <text x="110" y="22" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif">CameraViewModel</text>
+    <text x="10" y="52" font-size="11" font-family="sans-serif" fill="#64748b">- manager: CameraManager</text>
+    <text x="10" y="67" font-size="11" font-family="sans-serif" fill="#64748b">- previewState: PreviewState</text>
+    <text x="10" y="82" font-size="11" font-family="sans-serif" fill="#64748b">- errorMessage: string</text>
+    <text x="10" y="115" font-size="10" font-family="sans-serif" fill="#64748b">+ startPreview(): Promise</text>
+    <text x="10" y="129" font-size="10" font-family="sans-serif" fill="#64748b">+ stopPreview(): Promise</text>
+    <text x="10" y="143" font-size="10" font-family="sans-serif" fill="#64748b">+ onCleared(): Promise</text>
+  </g>
+
+  <!-- CameraManager -->
+  <g transform="translate(50, 400)">
+    <rect x="0" y="0" width="220" height="160" fill="#ffffff" stroke="#22c55e" stroke-width="2" rx="2" />
+    <line x1="0" y1="35" x2="220" y2="35" stroke="#22c55e" stroke-width="1" />
+    <line x1="0" y1="95" x2="220" y2="95" stroke="#22c55e" stroke-width="1" />
+    <text x="110" y="22" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif">CameraManager</text>
+    <text x="10" y="52" font-size="11" font-family="sans-serif" fill="#64748b"># service: ICameraService</text>
+    <text x="10" y="67" font-size="11" font-family="sans-serif" fill="#64748b">- listeners: IStateChangeListener[]</text>
+    <text x="10" y="82" font-size="11" font-family="sans-serif" fill="#64748b">- repository: ICameraConfigRepository</text>
+    <text x="10" y="108" font-size="10" font-family="sans-serif" fill="#64748b">+ initialize(): Promise</text>
+    <text x="10" y="122" font-size="10" font-family="sans-serif" fill="#64748b">+ startPreview(): Promise</text>
+    <text x="10" y="136" font-size="10" font-family="sans-serif" fill="#64748b">+ stopPreview(): Promise</text>
+    <text x="10" y="150" font-size="10" font-family="sans-serif" fill="#64748b">+ addListener(): void</text>
+  </g>
+
+  <!-- ICameraService Interface -->
+  <g transform="translate(50, 600)">
+    <rect x="0" y="0" width="200" height="130" fill="#fef9c3" stroke="#eab308" stroke-width="2" stroke-dasharray="5,3" rx="2" />
+    <line x1="0" y1="25" x2="200" y2="25" stroke="#eab308" stroke-width="1" />
+    <line x1="0" y1="90" x2="200" y2="90" stroke="#eab308" stroke-width="1" />
+    <text x="100" y="17" text-anchor="middle" font-size="12" font-weight="bold" font-style="italic" font-family="sans-serif">&lt;&lt;interface&gt;&gt;</text>
+    <text x="100" y="38" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif" font-style="italic">ICameraService</text>
+    <text x="10" y="55" font-size="10" font-family="sans-serif" fill="#64748b">+ initialize(): Promise</text>
+    <text x="10" y="70" font-size="10" font-family="sans-serif" fill="#64748b">+ startPreview(): Promise</text>
+    <text x="10" y="85" font-size="10" font-family="sans-serif" fill="#64748b">+ stopPreview(): Promise</text>
+  </g>
+
+  <!-- CameraService -->
+  <g transform="translate(50, 760)">
+    <rect x="0" y="0" width="200" height="70" fill="#ffffff" stroke="#eab308" stroke-width="2" rx="2" />
+    <line x1="0" y1="20" x2="200" y2="20" stroke="#eab308" stroke-width="1" />
+    <text x="100" y="14" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif">CameraService</text>
+    <text x="10" y="35" font-size="10" font-family="sans-serif" fill="#64748b">- cameraFactory: ICameraSourceFactory</text>
+    <text x="10" y="50" font-size="10" font-family="sans-serif" fill="#64748b">- cameraSource: ICameraSource</text>
+  </g>
+
+  <!-- ICameraSource Interface -->
+  <g transform="translate(320, 60)">
+    <rect x="0" y="0" width="220" height="170" fill="#fce7f3" stroke="#ec4899" stroke-width="2" stroke-dasharray="5,3" rx="2" />
+    <line x1="0" y1="25" x2="220" y2="25" stroke="#ec4899" stroke-width="1" />
+    <line x1="0" y1="110" x2="220" y2="110" stroke="#ec4899" stroke-width="1" />
+    <text x="110" y="17" text-anchor="middle" font-size="12" font-weight="bold" font-style="italic" font-family="sans-serif">&lt;&lt;interface&gt;&gt;</text>
+    <text x="110" y="38" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif" font-style="italic">ICameraSource</text>
+    <text x="10" y="55" font-size="10" font-family="sans-serif" fill="#64748b">+ open(): Promise</text>
+    <text x="10" y="70" font-size="10" font-family="sans-serif" fill="#64748b">+ close(): Promise</text>
+    <text x="10" y="85" font-size="10" font-family="sans-serif" fill="#64748b">+ startPreview(): Promise</text>
+    <text x="10" y="100" font-size="10" font-family="sans-serif" fill="#64748b">+ stopPreview(): Promise</text>
+    <text x="10" y="123" font-size="10" font-family="sans-serif" fill="#64748b">+ getState(): CameraState</text>
+    <text x="10" y="138" font-size="10" font-family="sans-serif" fill="#64748b">+ addEventListener(): void</text>
+  </g>
+
+  <!-- PhoneCameraSource -->
+  <g transform="translate(320, 260)">
+    <rect x="0" y="0" width="220" height="160" fill="#ffffff" stroke="#ec4899" stroke-width="2" rx="2" />
+    <line x1="0" y1="35" x2="220" y2="35" stroke="#ec4899" stroke-width="1" />
+    <line x1="0" y1="100" x2="220" y2="100" stroke="#ec4899" stroke-width="1" />
+    <text x="110" y="22" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif">PhoneCameraSource</text>
+    <text x="10" y="52" font-size="11" font-family="sans-serif" fill="#64748b">- surfaceId: string</text>
+    <text x="10" y="67" font-size="11" font-family="sans-serif" fill="#64748b">- cameraManager: CameraManager</text>
+    <text x="10" y="82" font-size="11" font-family="sans-serif" fill="#64748b">- currentCameraDevice: CameraDevice</text>
+    <text x="10" y="113" font-size="10" font-family="sans-serif" fill="#64748b">+ open(): Promise</text>
+    <text x="10" y="127" font-size="10" font-family="sans-serif" fill="#64748b">+ startPreview(): Promise</text>
+    <text x="10" y="141" font-size="10" font-family="sans-serif" fill="#64748b">+ stopPreview(): Promise</text>
+  </g>
+
+  <!-- ICameraSourceFactory Interface -->
+  <g transform="translate(320, 450)">
+    <rect x="0" y="0" width="220" height="80" fill="#fce7f3" stroke="#ec4899" stroke-width="2" stroke-dasharray="5,3" rx="2" />
+    <line x1="0" y1="25" x2="220" y2="25" stroke="#ec4899" stroke-width="1" />
+    <line x1="0" y1="45" x2="220" y2="45" stroke="#ec4899" stroke-width="1" />
+    <text x="110" y="17" text-anchor="middle" font-size="12" font-weight="bold" font-style="italic" font-family="sans-serif">&lt;&lt;interface&gt;&gt;</text>
+    <text x="110" y="38" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif" font-style="italic">ICameraSourceFactory</text>
+    <text x="10" y="60" font-size="10" font-family="sans-serif" fill="#64748b">+ createCameraSource(): ICameraSource</text>
+  </g>
+
+  <!-- PhoneCameraFactory -->
+  <g transform="translate(320, 560)">
+    <rect x="0" y="0" width="220" height="60" fill="#ffffff" stroke="#ec4899" stroke-width="2" rx="2" />
+    <line x1="0" y1="20" x2="220" y2="20" stroke="#ec4899" stroke-width="1" />
+    <text x="110" y="14" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif">PhoneCameraFactory</text>
+    <text x="10" y="35" font-size="10" font-family="sans-serif" fill="#64748b">+ createCameraSource(): ICameraSource</text>
+    <text x="10" y="50" font-size="10" font-family="sans-serif" fill="#64748b">+ getSupportedCameras(): CameraDevice[]</text>
+  </g>
+
+  <!-- CameraState -->
+  <g transform="translate(580, 60)">
+    <rect x="0" y="0" width="200" height="130" fill="#ffffff" stroke="#f97316" stroke-width="2" rx="2" />
+    <line x1="0" y1="25" x2="200" y2="25" stroke="#f97316" stroke-width="1" />
+    <line x1="0" y1="70" x2="200" y2="70" stroke="#f97316" stroke-width="1" />
+    <text x="100" y="17" text-anchor="middle" font-size="12" font-weight="bold" font-family="sans-serif">&lt;&lt;enumeration&gt;&gt;</text>
+    <text x="100" y="38" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif">CameraState</text>
+    <text x="10" y="53" font-size="9" font-family="sans-serif" fill="#64748b">IDLE, OPENING, OPENED, PREVIEWING...</text>
+    <text x="10" y="83" font-size="10" font-family="sans-serif" fill="#64748b">StateTransition class:</text>
+    <text x="10" y="98" font-size="9" font-family="sans-serif" fill="#64748b">+ isValid(): boolean</text>
+    <text x="10" y="113" font-size="9" font-family="sans-serif" fill="#64748b">+ getDisplayName(): string</text>
+  </g>
+
+  <!-- CameraError -->
+  <g transform="translate(580, 210)">
+    <rect x="0" y="0" width="200" height="130" fill="#ffffff" stroke="#ef4444" stroke-width="2" rx="2" />
+    <line x1="0" y1="20" x2="200" y2="20" stroke="#ef4444" stroke-width="1" />
+    <line x1="0" y1="50" x2="200" y2="50" stroke="#ef4444" stroke-width="1" />
+    <text x="100" y="14" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif">CameraError</text>
+    <text x="10" y="35" font-size="11" font-family="sans-serif" fill="#64748b">- type: CameraErrorType</text>
+    <text x="10" y="60" font-size="10" font-family="sans-serif" fill="#64748b">+ permissionDenied(): CameraError</text>
+    <text x="10" y="75" font-size="10" font-family="sans-serif" fill="#64748b">+ deviceBusy(): CameraError</text>
+    <text x="10" y="90" font-size="10" font-family="sans-serif" fill="#64748b">+ deviceNotFound(): CameraError</text>
+    <text x="10" y="105" font-size="10" font-family="sans-serif" fill="#64748b">+ isRecoverable(): boolean</text>
+  </g>
+
+  <!-- CameraEvent -->
+  <g transform="translate(580, 360)">
+    <rect x="0" y="0" width="200" height="140" fill="#ffffff" stroke="#8b5cf6" stroke-width="2" rx="2" />
+    <line x1="0" y1="25" x2="200" y2="25" stroke="#8b5cf6" stroke-width="1" />
+    <line x1="0" y1="80" x2="200" y2="80" stroke="#8b5cf6" stroke-width="1" />
+    <text x="100" y="17" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif">CameraEvent</text>
+    <text x="10" y="40" font-size="11" font-family="sans-serif" fill="#64748b">- type: CameraEventType</text>
+    <text x="10" y="55" font-size="11" font-family="sans-serif" fill="#64748b">- data: CameraEventData</text>
+    <text x="10" y="95" font-size="10" font-family="sans-serif" fill="#64748b">&lt;&lt;interface&gt;&gt; IEventListener</text>
+    <text x="10" y="110" font-size="10" font-family="sans-serif" fill="#64748b">+ onStateChanged?(): void</text>
+    <text x="10" y="125" font-size="10" font-family="sans-serif" fill="#64748b">+ onError?(): void</text>
+  </g>
+
+  <!-- CameraDevice -->
+  <g transform="translate(580, 520)">
+    <rect x="0" y="0" width="200" height="100" fill="#ffffff" stroke="#06b6d4" stroke-width="2" rx="2" />
+    <line x1="0" y1="35" x2="200" y2="35" stroke="#06b6d4" stroke-width="1" />
+    <text x="100" y="22" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif">CameraDevice</text>
+    <text x="10" y="52" font-size="11" font-family="sans-serif" fill="#64748b">- id: string</text>
+    <text x="10" y="67" font-size="11" font-family="sans-serif" fill="#64748b">- position: CameraPosition</text>
+    <text x="10" y="82" font-size="11" font-family="sans-serif" fill="#64748b">- type: CameraType</text>
+  </g>
+
+  <!-- CameraConfig -->
+  <g transform="translate(820, 60)">
+    <rect x="0" y="0" width="200" height="120" fill="#ffffff" stroke="#a855f7" stroke-width="2" rx="2" />
+    <line x1="0" y1="35" x2="200" y2="35" stroke="#a855f7" stroke-width="1" />
+    <line x1="0" y1="75" x2="200" y2="75" stroke="#a855f7" stroke-width="1" />
+    <text x="100" y="22" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif">CameraConfig</text>
+    <text x="10" y="52" font-size="11" font-family="sans-serif" fill="#64748b">- resolutionPreset: Preset</text>
+    <text x="10" y="67" font-size="11" font-family="sans-serif" fill="#64748b">- fps: number</text>
+    <text x="10" y="90" font-size="10" font-family="sans-serif" fill="#64748b">+ isValid(): boolean</text>
+    <text x="10" y="105" font-size="10" font-family="sans-serif" fill="#64748b">+ toJson(): string</text>
+  </g>
+
+  <!-- PreviewState -->
+  <g transform="translate(820, 200)">
+    <rect x="0" y="0" width="200" height="110" fill="#ffffff" stroke="#a855f7" stroke-width="2" rx="2" />
+    <line x1="0" y1="35" x2="200" y2="35" stroke="#a855f7" stroke-width="1" />
+    <line x1="0" y1="65" x2="200" y2="65" stroke="#a855f7" stroke-width="1" />
+    <text x="100" y="22" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif">PreviewState</text>
+    <text x="10" y="52" font-size="11" font-family="sans-serif" fill="#64748b">- type: PreviewStateType</text>
+    <text x="10" y="78" font-size="10" font-family="sans-serif" fill="#64748b">+ getMessage(): string</text>
+    <text x="10" y="93" font-size="10" font-family="sans-serif" fill="#64748b">+ isPreviewing(): boolean</text>
+  </g>
+
+  <!-- ICameraConfigRepository -->
+  <g transform="translate(820, 340)">
+    <rect x="0" y="0" width="200" height="120" fill="#f3e8ff" stroke="#a855f7" stroke-width="2" stroke-dasharray="5,3" rx="2" />
+    <line x1="0" y1="25" x2="200" y2="25" stroke="#a855f7" stroke-width="1" />
+    <line x1="0" y1="70" x2="200" y2="70" stroke="#a855f7" stroke-width="1" />
+    <text x="100" y="17" text-anchor="middle" font-size="12" font-weight="bold" font-style="italic" font-family="sans-serif">&lt;&lt;interface&gt;&gt;</text>
+    <text x="100" y="40" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif" font-style="italic">ICameraConfigRepo</text>
+    <text x="10" y="55" font-size="10" font-family="sans-serif" fill="#64748b">+ saveUserPreferences(): Promise</text>
+    <text x="10" y="85" font-size="10" font-family="sans-serif" fill="#64748b">+ getUserPreferences(): Promise</text>
+    <text x="10" y="100" font-size="10" font-family="sans-serif" fill="#64748b">+ saveCameraConfig(): Promise</text>
+  </g>
+
+  <!-- CameraConfigRepository -->
+  <g transform="translate(820, 480)">
+    <rect x="0" y="0" width="200" height="80" fill="#ffffff" stroke="#a855f7" stroke-width="2" rx="2" />
+    <line x1="0" y1="20" x2="200" y2="20" stroke="#a855f7" stroke-width="1" />
+    <text x="100" y="14" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif">CameraConfigRepository</text>
+    <text x="10" y="35" font-size="10" font-family="sans-serif" fill="#64748b">- preferences: Preferences</text>
+    <text x="10" y="55" font-size="9" font-family="sans-serif" fill="#64748b">Uses @ohos.data.preferences</text>
+  </g>
+
+  <!-- DIContainer -->
+  <g transform="translate(820, 590)">
+    <rect x="0" y="0" width="200" height="140" fill="#ccfbf1" stroke="#14b8a6" stroke-width="2.5" rx="2" />
+    <line x1="0" y1="35" x2="200" y2="35" stroke="#14b8a6" stroke-width="1" />
+    <line x1="0" y1="100" x2="200" y2="100" stroke="#14b8a6" stroke-width="1" />
+    <text x="100" y="22" text-anchor="middle" font-size="13" font-weight="bold" font-family="sans-serif" fill="#0f766e">DIContainer</text>
+    <text x="10" y="52" font-size="11" font-family="sans-serif" fill="#0f766e">- context: UIAbilityContext</text>
+    <text x="10" y="67" font-size="11" font-family="sans-serif" fill="#0f766e">- cameraFactory: ICameraSourceFactory</text>
+    <text x="10" y="82" font-size="11" font-family="sans-serif" fill="#0f766e">- cameraService: CameraService</text>
+    <text x="10" y="113" font-size="10" font-family="sans-serif" fill="#0f766e">+ getInstance(): DIContainer</text>
+    <text x="10" y="128" font-size="10" font-family="sans-serif" fill="#0f766e">+ getCameraViewModel()</text>
+  </g>
+
+  <!-- FrameCallback Type -->
+  <g transform="translate(580, 640)">
+    <rect x="0" y="0" width="200" height="70" fill="#f1f5f9" stroke="#64748b" stroke-width="2" rx="2" />
+    <line x1="0" y1="20" x2="200" y2="20" stroke="#64748b" stroke-width="1" />
+    <text x="100" y="14" text-anchor="middle" font-size="12" font-weight="bold" font-family="sans-serif">&lt;&lt;type alias&gt;&gt;</text>
+    <text x="100" y="35" text-anchor="middle" font-size="12" font-weight="bold" font-family="sans-serif">FrameCallback</text>
+    <text x="10" y="52" font-size="10" font-family="sans-serif" fill="#64748b">(data: ArrayBuffer,</text>
+    <text x="10" y="64" font-size="10" font-family="sans-serif" fill="#64748b"> width, height, timestamp) =&gt; void</text>
+  </g>
+
+  <!-- Relationships -->
+  <line x1="150" y1="190" x2="150" y2="210" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-filled)" />
+  <text x="155" y="205" font-size="9" font-family="sans-serif" fill="#334155">1</text>
+
+  <line x1="150" y1="370" x2="150" y2="390" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-filled)" />
+  <text x="155" y="385" font-size="9" font-family="sans-serif" fill="#334155">1</text>
+
+  <line x1="150" y1="560" x2="150" y2="590" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-open)" />
+  <text x="155" y="580" font-size="9" font-family="sans-serif" fill="#334155">1</text>
+
+  <!-- ICameraService to CameraService implementation -->
+  <line x1="150" y1="760" x2="150" y2="750" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-hollow)" stroke-dasharray="5,3" />
+  <rect x="155" y="753" width="70" height="14" fill="#ffffff" opacity="0.95" />
+  <text x="190" y="764" text-anchor="middle" font-size="9" font-family="sans-serif" fill="#334155">implements</text>
+
+  <!-- CameraService to ICameraSource aggregation -->
+  <path d="M 250 795 L 280 795 L 280 145 L 310 145" fill="none" stroke="#334155" stroke-width="1.5" />
+  <polygon points="285 795, 280 790, 280 800, 285 795" fill="#ffffff" stroke="#334155" stroke-width="1" />
+  <text x="290" y="140" font-size="9" font-family="sans-serif" fill="#334155">1</text>
+
+  <!-- ICameraSource to PhoneCameraSource implementation -->
+  <line x1="430" y1="260" x2="430" y2="250" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-hollow)" stroke-dasharray="5,3" />
+  <rect x="435" y="250" width="70" height="14" fill="#ffffff" opacity="0.95" />
+  <text x="470" y="261" text-anchor="middle" font-size="9" font-family="sans-serif" fill="#334155">implements</text>
+
+  <!-- PhoneCameraSource to CameraDevice dependency -->
+  <line x1="540" y1="340" x2="570" y2="570" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-filled)" />
+  <rect x="545" y="440" width="60" height="14" fill="#ffffff" opacity="0.95" />
+  <text x="575" y="451" text-anchor="middle" font-size="9" font-family="sans-serif" fill="#334155">uses</text>
+
+  <!-- ICameraSourceFactory to PhoneCameraFactory implementation -->
+  <line x1="430" y1="560" x2="430" y2="550" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-hollow)" stroke-dasharray="5,3" />
+  <rect x="435" y="550" width="70" height="14" fill="#ffffff" opacity="0.95" />
+  <text x="470" y="561" text-anchor="middle" font-size="9" font-family="sans-serif" fill="#334155">implements</text>
+
+  <!-- PhoneCameraFactory creates PhoneCameraSource -->
+  <line x1="430" y1="620" x2="430" y2="430" stroke="#334155" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#arrow-open)" />
+  <rect x="400" y="515" width="60" height="14" fill="#ffffff" opacity="0.95" />
+  <text x="430" y="526" text-anchor="middle" font-size="9" font-family="sans-serif" fill="#334155">creates</text>
+
+  <!-- PhoneCameraSource to CameraState -->
+  <line x1="540" y1="280" x2="570" y2="125" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-filled)" />
+
+  <!-- PhoneCameraSource to CameraError -->
+  <line x1="540" y1="300" x2="570" y2="275" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-filled)" />
+
+  <!-- PhoneCameraSource to CameraEvent -->
+  <line x1="540" y1="320" x2="570" y2="430" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-filled)" />
+
+  <!-- PhoneCameraSource to FrameCallback -->
+  <line x1="540" y1="350" x2="570" y2="675" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-filled)" />
+
+  <!-- CameraViewModel to PreviewState -->
+  <path d="M 270 295 L 810 295 L 810 250" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-filled)" />
+
+  <!-- CameraManager to ICameraConfigRepository -->
+  <path d="M 270 480 L 750 480 L 750 400 L 810 400" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-open)" />
+  <text x="760" y="395" font-size="9" font-family="sans-serif" fill="#334155">1</text>
+
+  <!-- ICameraConfigRepository to CameraConfigRepository implementation -->
+  <line x1="920" y1="480" x2="920" y2="470" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-hollow)" stroke-dasharray="5,3" />
+  <rect x="925" y="470" width="70" height="14" fill="#ffffff" opacity="0.95" />
+  <text x="960" y="481" text-anchor="middle" font-size="9" font-family="sans-serif" fill="#334155">implements</text>
+
+  <!-- CameraService to CameraConfig -->
+  <path d="M 250 795 L 760 795 L 760 180 L 810 180" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-open)" />
+
+  <!-- DI Container dependency indicators -->
+  <circle cx="300" cy="295" r="3" fill="#14b8a6" />
+  <circle cx="300" cy="480" r="3" fill="#14b8a6" />
+  <circle cx="300" cy="795" r="3" fill="#14b8a6" />
+  <circle cx="570" cy="595" r="3" fill="#14b8a6" />
+  <circle cx="750" cy="520" r="3" fill="#14b8a6" />
+
+  <text x="700" y="680" font-size="10" font-style="italic" font-family="sans-serif" fill="#0f766e">DI Container manages</text>
+  <text x="700" y="693" font-size="10" font-style="italic" font-family="sans-serif" fill="#0f766e">all dependencies</text>
+
+</svg>

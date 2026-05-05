@@ -1,0 +1,11 @@
+{
+  "devices": {
+    "general": ["default", "tablet"]
+  },
+  "production": {
+    "removedSysCaps": [
+      "SystemCapability.Communication.FusionConnectivity.Core",
+      "SystemCapability.Applications.IntelligentScene"
+    ]
+  }
+}
