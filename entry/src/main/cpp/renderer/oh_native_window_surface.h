@@ -230,7 +230,7 @@ public:
      *
      * @return 错误信息字符串
      */
-    std::string GetLastError() const;
+    std::string GetLastError() const override;
 
 private:
     // =========================================================================

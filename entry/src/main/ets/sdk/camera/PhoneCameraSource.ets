@@ -36,6 +36,7 @@ import { camera } from '@kit.CameraKit';
 import { abilityAccessCtrl, Permissions } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { image } from '@kit.ImageKit';
+import cameraNapi from 'libentry.so';
 
 import {
   ICameraSource,
@@ -119,6 +120,9 @@ export class PhoneCameraSource implements ICameraSource {
   /** HarmonyOS 预览输出 */
   private previewOutput: camera.PreviewOutput | null = null;
 
+  /** HarmonyOS 视频输出（用于获取帧数据） */
+  private videoOutput: camera.VideoOutput | null = null;
+
   /** HarmonyOS 捕获会话 */
   private captureSession: camera.CaptureSession | null = null;
 
@@ -133,6 +137,9 @@ export class PhoneCameraSource implements ICameraSource {
 
   /** CameraInput 是否已打开 */
   private cameraInputOpened: boolean = false;
+
+  /** ConsumerSurface的surfaceId (C++层) */
+  private consumerSurfaceId: string | null = null;
 
   // ==========================================================================
   // 构造函数
@@ -311,18 +318,22 @@ export class PhoneCameraSource implements ICameraSource {
    * @return Promise<boolean> 是否成功
    */
   async startPreview(config: CameraConfig): Promise<boolean> {
-    this.log(`startPreview called: ${config.toJson()}`);
+    this.log(`startPreview called: ${config.toJson()}, current state: ${this.getStateString()}`);
 
-    // 检查状态
+    // 检查状态 - 如果已经在预览，先停止
     if (this.state === CameraState.PREVIEWING) {
-      this.log('Already previewing');
-      return true;
+      this.log('Already previewing, stopping first...');
+      await this.stopPreview();
+      // 等待一小段时间确保资源完全释放
+      await new Promise<void>(resolve => setTimeout(resolve, 100));
     }
 
     // 如果相机未打开，先打开
     if (this.state !== CameraState.OPENED) {
+      this.log('Camera not opened, opening...');
       const opened = await this.open();
       if (!opened) {
+        this.log('Failed to open camera');
         return false;
       }
     }
@@ -332,12 +343,29 @@ export class PhoneCameraSource implements ICameraSource {
     try {
       this.currentConfig = config;
 
-      // 检查相机输入是否已创建
-      if (!this.cameraInput) {
-        this.lastError = CameraError.surfaceError('相机输入未创建');
-        this.updateState(CameraState.ERROR);
-        this.notifyError(this.lastError);
-        return false;
+      // 检查相机管理器是否有效
+      if (!this.cameraManager) {
+        this.log('CameraManager is null, creating...');
+        this.cameraManager = camera.getCameraManager(getContext(this));
+        if (!this.cameraManager) {
+          this.lastError = CameraError.deviceNotFound('无法获取相机管理器');
+          this.updateState(CameraState.ERROR);
+          this.notifyError(this.lastError);
+          return false;
+        }
+      }
+
+      // 检查相机设备是否有效
+      if (!this.currentCameraDevice) {
+        this.log('CurrentCameraDevice is null, getting cameras...');
+        this.cameraDevices = await this.cameraManager.getSupportedCameras();
+        if (this.cameraDevices.length === 0) {
+          this.lastError = CameraError.deviceNotFound('没有可用的相机');
+          this.updateState(CameraState.ERROR);
+          this.notifyError(this.lastError);
+          return false;
+        }
+        this.currentCameraDevice = this.cameraDevices[0];
       }
 
       // 步骤1: 确保相机输入已创建并打开
@@ -375,12 +403,26 @@ export class PhoneCameraSource implements ICameraSource {
         this.log('CameraInput opened');
       }
 
-      // 步骤2: 创建 CaptureSession
+      // 步骤2: 创建 ConsumerSurface（C++层）
       /**
-       * 【HarmonyOS API】
-       * - cameraManager.createCaptureSession() 创建捕获会话
-       * - 捕获会话用于协调输入和输出
+       * 【新架构：ConsumerSurface】
+       * - 在C++层创建ConsumerSurface (OH_NativeImage)
+       * - 获取其surfaceId用于相机PreviewOutput
+       * - C++层将直接获取相机帧数据
+       * - ArkTS层只负责相机管理
        */
+      const consumerSurfaceId: string = cameraNapi.createConsumerSurface(config.width, config.height);
+      if (!consumerSurfaceId) {
+        this.lastError = CameraError.unknown('创建 ConsumerSurface 失败');
+        this.updateState(CameraState.ERROR);
+        this.notifyError(this.lastError);
+        return false;
+      }
+
+      this.log(`ConsumerSurface created: ${consumerSurfaceId}`);
+      this.consumerSurfaceId = consumerSurfaceId;
+
+      // 步骤3: 创建 CaptureSession
       if (!this.cameraManager) {
         this.lastError = CameraError.unknown('相机管理器未初始化');
         this.updateState(CameraState.ERROR);
@@ -389,22 +431,17 @@ export class PhoneCameraSource implements ICameraSource {
 
       this.captureSession = this.cameraManager.createCaptureSession();
 
-      // 步骤3: 创建 PreviewOutput
+      // 步骤4: 创建 PreviewOutput（使用 ConsumerSurface 的 surfaceId）
       /**
-       * 【HarmonyOS API】
-       * - PreviewOutput 使用 surfaceId 绑定到 XComponent
-       * - 视频流直接渲染到 XComponent 的 Surface 上
-       * - Profile 需要包含 format 和 size 属性
-       *
-       * 【格式说明】
-       * - 预览输出必须使用 YUV 格式，不能使用 JPEG
-       * - CAMERA_FORMAT_YUV_420_SP (1001) 是 YCRCB_SP420 格式
-       * - 这是相机预览的标准格式
+       * 【关键变化】
+       * - PreviewOutput 输出到 ConsumerSurface
+       * - C++层从 ConsumerSurface 获取帧数据
+       * - 不再直接输出到 XComponent surface
+       * - C++层处理后渲染到 XComponent
        */
       const previewProfile: camera.Profile = {
-        // 预览格式：使用 YUV_420_SP (YCRCB_SP420)，这是预览的标准格式
+        // 使用 YUV_420_SP 格式
         format: camera.CameraFormat.CAMERA_FORMAT_YUV_420_SP,
-        // 预览尺寸
         size: {
           width: config.width,
           height: config.height
@@ -413,39 +450,62 @@ export class PhoneCameraSource implements ICameraSource {
 
       this.previewOutput = this.cameraManager.createPreviewOutput(
         previewProfile,
-        this.surfaceId
+        consumerSurfaceId  // 使用 ConsumerSurface 的 surfaceId
       );
 
-      // 步骤4: 配置 CaptureSession
+      // 步骤5: 配置 CaptureSession
       /**
-       * 【HarmonyOS API】
-       * - beginConfig() 开始配置
-       * - addInput() 添加输入
-       * - addOutput() 添加输出
-       * - commitConfig() 提交配置
+       * 【配置】
+       * - 添加 CameraInput
+       * - 添加 PreviewOutput (到 ConsumerSurface)
        */
       await this.captureSession.beginConfig();
       this.captureSession.addInput(this.cameraInput);
       this.captureSession.addOutput(this.previewOutput);
       await this.captureSession.commitConfig();
 
-      // 步骤5: 监听预览输出（可选，用于帧回调）
-      /**
-       * 【说明】
-       * - 如果需要帧回调，可以监听 PreviewOutput 的事件
-       * - 但直接渲染到 Surface 不需要帧回调
-       * - 这里我们只做状态更新，不获取帧数据
-       */
+      // 步骤6: 初始化 C++ 层渲染目标（XComponent surfaceId）
+      this.log('Initializing C++ layer render target...');
 
-      // 步骤6: 启动预览
-      /**
-       * 【HarmonyOS API】
-       * - captureSession.start() 启动捕获会话
-       * - 相机开始输出视频流到 Surface
-       */
+      // 初始化帧桥接器并设置渲染目标
+      const initialized: boolean = cameraNapi.initFrameBridge(config.width, config.height, config.fps);
+      if (!initialized) {
+        this.lastError = CameraError.unknown('初始化 C++ 帧桥接器失败');
+        this.updateState(CameraState.ERROR);
+        this.notifyError(this.lastError);
+        cameraNapi.releaseConsumerSurface();
+        this.consumerSurfaceId = null;
+        return false;
+      }
+
+      // 设置渲染目标 Surface（XComponent 的 surfaceId）
+      const surfaceSet: boolean = cameraNapi.setFrameBridgeSurface(this.surfaceId);
+      if (!surfaceSet) {
+        this.lastError = CameraError.unknown('设置 C++ 渲染 Surface 失败');
+        this.updateState(CameraState.ERROR);
+        this.notifyError(this.lastError);
+        cameraNapi.releaseConsumerSurface();
+        this.consumerSurfaceId = null;
+        return false;
+      }
+
+      this.log('✓ C++ layer render target initialized successfully!');
+
+      // 步骤7: 启动预览
       await this.captureSession.start();
 
       this.log('Preview started successfully');
+
+      // 步骤8: 启动 C++ 层帧获取
+      cameraNapi.startConsumerSurfaceAcquisition();
+
+      // 步骤9: 启动帧处理管道
+      cameraNapi.startFrameProcessing();
+
+      this.log('✓ C++ layer frame acquisition started');
+      this.log('✓ C++ layer frame processing started');
+      this.log('📷 Data flow: Camera → ConsumerSurface → C++ Processing → XComponent');
+
       this.updateState(CameraState.PREVIEWING);
       return true;
 
@@ -465,6 +525,11 @@ export class PhoneCameraSource implements ICameraSource {
         this.captureSession = null;
       }
 
+      if (this.consumerSurfaceId) {
+        cameraNapi.releaseConsumerSurface();
+        this.consumerSurfaceId = null;
+      }
+
       return false;
     }
   }
@@ -473,10 +538,12 @@ export class PhoneCameraSource implements ICameraSource {
    * @brief 停止预览
    *
    * 【实现说明】
+   * - 停止 C++ 层帧获取
+   * - 停止 C++ 层帧处理
    * - 停止 CaptureSession
    * - 释放 PreviewOutput
+   * - 释放 ConsumerSurface
    * - 【重要】关闭 CameraInput，确保完全释放资源
-   * - 这样可以避免状态不一致的问题
    *
    * @return Promise<void>
    */
@@ -484,33 +551,62 @@ export class PhoneCameraSource implements ICameraSource {
     this.log('stopPreview called');
 
     if (this.state !== CameraState.PREVIEWING) {
-      this.log('Not previewing');
+      this.log(`Not previewing, current state: ${this.getStateString()}`);
       return;
     }
 
     this.updateState(CameraState.STOPPING_PREVIEW);
 
     try {
+      // 停止 C++ 层帧获取
+      cameraNapi.stopConsumerSurfaceAcquisition();
+
+      // 停止 C++ 层帧处理
+      cameraNapi.stopFrameProcessing();
+
       // 停止捕获会话
       if (this.captureSession) {
-        await this.captureSession.stop();
+        try {
+          await this.captureSession.stop();
+          this.log('CaptureSession stopped');
+        } catch (e) {
+          this.logError(`Failed to stop CaptureSession: ${JSON.stringify(e)}`);
+        }
+        this.captureSession = null;
       }
 
       // 释放预览输出
       if (this.previewOutput) {
-        await this.previewOutput.release();
+        try {
+          await this.previewOutput.release();
+          this.log('PreviewOutput released');
+        } catch (e) {
+          this.logError(`Failed to release PreviewOutput: ${JSON.stringify(e)}`);
+        }
         this.previewOutput = null;
       }
 
-      // 关闭相机输入
-      if (this.cameraInput && this.cameraInputOpened) {
-        await this.cameraInput.close();
-        this.cameraInputOpened = false;
-        this.log('CameraInput closed');
+      // 释放 ConsumerSurface
+      if (this.consumerSurfaceId) {
+        cameraNapi.releaseConsumerSurface();
+        this.consumerSurfaceId = null;
+        this.log('ConsumerSurface released');
       }
 
-      // 清空 CaptureSession 引用
-      this.captureSession = null;
+      // 关闭相机输入
+      if (this.cameraInput) {
+        if (this.cameraInputOpened) {
+          try {
+            await this.cameraInput.close();
+            this.cameraInputOpened = false;
+            this.log('CameraInput closed');
+          } catch (e) {
+            this.logError(`Failed to close CameraInput: ${JSON.stringify(e)}`);
+          }
+        }
+        // 始终置空cameraInput引用，确保下次能创建新的
+        this.cameraInput = null;
+      }
 
       this.log('Preview stopped successfully');
       // 状态回到 OPENED
@@ -519,11 +615,41 @@ export class PhoneCameraSource implements ICameraSource {
     } catch (error) {
       this.logError(`stopPreview failed: ${JSON.stringify(error)}`);
       this.lastError = CameraError.unknown(`停止预览失败: ${JSON.stringify(error)}`);
+      // 即使失败也要重置状态
+      this.updateState(CameraState.OPENED);
     }
   }
 
   /**
-   * @brief 获取当前状态
+   * @brief 获取状态字符串（用于日志）
+   *
+   * @return 状态字符串
+   */
+  private getStateString(): string {
+    switch (this.state) {
+      case CameraState.IDLE:
+        return 'IDLE';
+      case CameraState.OPENING:
+        return 'OPENING';
+      case CameraState.OPENED:
+        return 'OPENED';
+      case CameraState.STARTING_PREVIEW:
+        return 'STARTING_PREVIEW';
+      case CameraState.PREVIEWING:
+        return 'PREVIEWING';
+      case CameraState.STOPPING_PREVIEW:
+        return 'STOPPING_PREVIEW';
+      case CameraState.ERROR:
+        return 'ERROR';
+      default:
+        return 'UNKNOWN';
+    }
+  }
+
+  /**
+   * @brief 处理视频帧（C++层集成）
+   *
+   * @return 当前状态
    *
    * @return 当前状态
    */

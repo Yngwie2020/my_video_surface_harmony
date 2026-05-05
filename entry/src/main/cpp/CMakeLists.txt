@@ -43,6 +43,12 @@ include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/sdk
     ${CMAKE_CURRENT_SOURCE_DIR}/napi
     ${CMAKE_CURRENT_SOURCE_DIR}/types/libentry
+    ${CMAKE_CURRENT_SOURCE_DIR}/processor
+    ${CMAKE_CURRENT_SOURCE_DIR}/processor/filters
+    ${CMAKE_CURRENT_SOURCE_DIR}/algorithm
+    # HarmonyOS Native SDK 头文件路径（同时支持hms和openharmony）
+    /Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/sysroot/usr/include
+    /Applications/DevEco-Studio.app/Contents/sdk/default/hms/native/sysroot/usr/include
 )
 
 # ============================================================================
@@ -62,7 +68,25 @@ set(CAMERA_SOURCES
     # 【设计原则：接口隔离 ISP】
     # - 只暴露必要的接口给ArkTS
     # - 隐藏内部实现细节
-    napi/camera_napi_binding.cpp
+    napi/camera_napi_binding.cc
+
+    # -------------------------------------------------------------------------
+    # 核心层 - 基础接口和工具
+    # -------------------------------------------------------------------------
+    # 【设计原则：依赖倒置 DIP】
+    # - 定义核心抽象接口
+    # - 所有其他层依赖这些接口
+    core/video_converter.cc
+    core/frame_buffer.cc
+
+    # -------------------------------------------------------------------------
+    # 处理器层 - 滤镜和处理管道
+    # -------------------------------------------------------------------------
+    # 【设计原则：开闭原则 OCP】
+    # - 对扩展开放：可添加新滤镜
+    # - 对修改封闭：添加滤镜不需要修改框架
+    processor/filter_chain.cc
+    processor/filters/grayscale_filter.cc
 
     # -------------------------------------------------------------------------
     # SDK层 - 核心业务逻辑
@@ -70,7 +94,11 @@ set(CAMERA_SOURCES
     # 【设计原则：依赖倒置 DIP】
     # - 依赖抽象接口
     # - 不依赖具体实现
-    sdk/camera_renderer.cpp
+    sdk/camera_renderer.cc
+    sdk/frame_processor.cc
+    sdk/native_camera.cc
+    sdk/camera_frame_bridge.cc
+    sdk/consumer_surface_wrapper.cc
 
     # -------------------------------------------------------------------------
     # 渲染层 - Surface实现
@@ -78,7 +106,9 @@ set(CAMERA_SOURCES
     # 【设计原则：里氏替换 LSP】
     # - 实现ICameraSurface接口
     # - 可以透明替换其他实现
-    renderer/oh_native_window_surface.cpp
+    renderer/oh_native_window_surface.cc
+    renderer/native_window_renderer.cc
+    renderer/oh_native_window_wrapper.cc
 )
 
 # ============================================================================
@@ -114,7 +144,21 @@ add_library(entry SHARED
 # 类似于Android的LOCAL_LDLIBS
 target_link_libraries(entry PUBLIC
     ace_napi.z
+    libnative_window.so
+    libnative_buffer.so
+    libnative_image.so
+    libohcamera.so
+    hilog_ndk.z
 )
+
+# ============================================================================
+# Native Window头文件路径（如果可用）
+# ============================================================================
+# 当SDK完整时，取消下面的注释以包含Native Window头文件
+# include_directories(
+#     ${CMAKE_CURRENT_SOURCE_DIR}/include
+#     /Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native/include
+# )
 
 # ============================================================================
 # 编译选项

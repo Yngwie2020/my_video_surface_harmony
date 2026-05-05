@@ -221,6 +221,209 @@ export interface CameraNapi {
    * @returns true 渲染成功，false 渲染失败
    */
   renderFrame(data: ArrayBuffer, width: number, height: number, timestamp: number): boolean;
+
+  /**
+   * 处理一帧数据（C 层滤镜处理）
+   *
+   * 【功能】
+   * - 将 YUV 格式转换为 RGBA
+   * - 应用滤镜链（黑白、美颜等）
+   * - 返回处理后的 RGBA 数据
+   *
+   * 【调用时机】
+   * - 相机帧回调时
+   * - 需要对帧进行滤镜处理时
+   *
+   * 【参数说明】
+   * @param data 输入图像数据（ArrayBuffer，YUV 格式）
+   * @param width 图像宽度
+   * @param height 图像高度
+   * @param timestamp 时间戳（微秒）
+   *
+   * 【返回值】
+   * @returns 处理后的 RGBA 数据（ArrayBuffer）
+   */
+  processFrame(data: ArrayBuffer, width: number, height: number, timestamp: number): ArrayBuffer;
+
+  /**
+   * 设置滤镜启用状态
+   *
+   * 【调用时机】
+   * - 用户切换滤镜时
+   * - 动态启用/禁用特定效果
+   *
+   * 【参数说明】
+   * @param filterName 滤镜名称（如 "GrayscaleFilter"）
+   * @param enabled 是否启用
+   *
+   * 【返回值】
+   * @returns true 成功，false 滤镜不存在
+   */
+  setFilterEnabled(filterName: string, enabled: boolean): boolean;
+
+  /**
+   * 设置滤镜参数
+   *
+   * 【调用时机】
+   * - 用户调整滤镜强度时
+   * - 动态修改滤镜效果
+   *
+   * 【参数说明】
+   * @param filterName 滤镜名称（如 "GrayscaleFilter"）
+   * @param paramName 参数名（如 "intensity"）
+   * @param value 参数值（通常在 0.0 - 1.0 之间）
+   *
+   * 【返回值】
+   * @returns true 成功，false 参数不支持
+   */
+  setFilterParam(filterName: string, paramName: string, value: number): boolean;
+
+  /**
+   * 创建C++层相机
+   *
+   * 【功能说明】
+   * - 在C++层创建相机实例
+   * - 完全绕过ArkTS层的相机API
+   * - 数据直接在C++层处理
+   *
+   * 【参数说明】
+   * @param width 图像宽度
+   * @param height 图像高度
+   * @param fps 帧率
+   *
+   * 【返回值】
+   * @returns true 成功，false 失败
+   */
+  createNativeCamera(width: number, height: number, fps: number): boolean;
+
+  /**
+   * 启动C++层预览
+   *
+   * 【功能说明】
+   * - 启动C++层相机预览
+   * - 相机数据直接在C++层处理
+   * - 自动应用格式转换和滤镜
+   *
+   * 【参数说明】
+   * @param surfaceId XComponent的surfaceId
+   *
+   * 【返回值】
+   * @returns true 成功，false 失败
+   */
+  startNativePreview(surfaceId: string): boolean;
+
+  /**
+   * 初始化帧桥接器
+   *
+   * 【功能说明】
+   * - 初始化从ArkTS到C++的帧数据桥接器
+   * - 用于在ArkTS层获取相机帧后传递给C++层处理
+   *
+   * 【参数说明】
+   * @param width 图像宽度
+   * @param height 图像高度
+   * @param fps 帧率
+   *
+   * 【返回值】
+   * @returns true 成功，false 失败
+   */
+  initFrameBridge(width: number, height: number, fps: number): boolean;
+
+  /**
+   * 设置帧桥接器Surface
+   *
+   * 【功能说明】
+   * - 设置C++层渲染的目标Surface
+   *
+   * 【参数说明】
+   * @param surfaceId XComponent的surfaceId
+   *
+   * @return true 成功，false 失败
+   */
+  setFrameBridgeSurface(surfaceId: string): boolean;
+
+  /**
+   * 处理相机帧
+   *
+   * 【功能说明】
+   * - 从ArkTS层接收YUV相机帧数据
+   * - 在C++层进行格式转换和滤镜处理
+   * - 渲染到Native Window
+   *
+   * 【参数说明】
+   * @param data YUV数据（ArrayBuffer，YUV420SP格式）
+   * @param width 图像宽度
+   * @param height 图像高度
+   * @param timestamp 时间戳（微秒）
+   *
+   * 【返回值】
+   * @returns true 成功，false 失败
+   */
+  processCameraFrame(data: ArrayBuffer, width: number, height: number, timestamp: number): boolean;
+
+  /**
+   * 启动帧处理
+   *
+   * 【功能说明】
+   * - 启动帧处理管道
+   *
+   * 【调用时机】
+   * - 设置完Surface后
+   * - 开始接收相机帧之前
+   */
+  startFrameProcessing(): void;
+
+  /**
+   * 停止帧处理
+   *
+   * 【功能说明】
+   * - 停止帧处理管道
+   *
+   * 【调用时机】
+   * - 不再需要帧处理时
+   * - 释放资源前
+   */
+  stopFrameProcessing(): void;
+
+  /**
+   * 创建ConsumerSurface
+   *
+   * 【功能说明】
+   * - 创建一个ConsumerSurface (OH_NativeImage)
+   * - 用于接收相机帧数据
+   *
+   * 【参数说明】
+   * @param width 图像宽度
+   * @param height 图像高度
+   *
+   * 【返回值】
+   * @returns ConsumerSurface的surfaceId字符串，用于相机PreviewOutput
+   */
+  createConsumerSurface(width: number, height: number): string;
+
+  /**
+   * 启动ConsumerSurface帧获取
+   *
+   * 【功能说明】
+   * - 启动从ConsumerSurface获取帧数据的循环
+   */
+  startConsumerSurfaceAcquisition(): void;
+
+  /**
+   * 停止ConsumerSurface帧获取
+   *
+   * 【功能说明】
+   * - 停止从ConsumerSurface获取帧数据
+   */
+  stopConsumerSurfaceAcquisition(): void;
+
+  /**
+   * 释放ConsumerSurface资源
+   *
+   * 【功能说明】
+   * - 释放ConsumerSurface相关资源
+   */
+  releaseConsumerSurface(): void;
 }
 
 /**
